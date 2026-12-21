@@ -55,6 +55,20 @@ The Windows build also works from Linux or macOS without Wine (see `scripts/buil
 
 On Windows, `Start DigiSign.bat` runs from source, and `Start DigiSign (Test Slave).bat` runs a second copy with its own profile, so you can test both roles on one PC.
 
+## Install website (Cloudflare Pages)
+
+`site/` is a static install page. Visitors pick Display or Control Center and copy a one-line PowerShell command, for example:
+
+```powershell
+$DigiSignRole='Display'; irm https://<your-site>.pages.dev/install.ps1 | iex
+```
+
+`site/install.ps1` finds the latest GitHub Release, downloads the matching installer and runs it (asking for admin rights). Leave out `$DigiSignRole` to be asked which app; add `$DigiSignQuiet=$true;` for a silent install. The page builds the command from its own address, so it works on any domain.
+
+To deploy: in Cloudflare, **Workers & Pages > Create > Pages > Connect to Git**, pick this repo, set **Framework preset** to *None*, leave **Build command** empty, and set **Build output directory** to `site`. Every push to `main` redeploys it.
+
+The script needs at least one published release (see Releasing). The installers are too large for Cloudflare Pages (25 MB file limit), so they stay on GitHub Releases.
+
 ## Releasing
 
 GitHub Actions (`.github/workflows/build.yml`) builds both installers on every push to `main` and attaches them to the workflow run.
