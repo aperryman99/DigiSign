@@ -11,9 +11,19 @@ const { v4: uuidv4 } = require('uuid');
 
 const store = require('./store');
 const { getLocalIPv4 } = require('./discovery');
+const { USERNAME_RE, findAdmin, createAdmin, hashPassword } = require('./admins');
 
 const WEB_DIR = path.join(__dirname, '../renderer/web');
 const DEFAULT_ROOT_PASSWORD = 'testing123!';
+
+// The stored account behind this request's session, or null if there is no
+// session, the account is gone, or its sessions have been revoked.
+function currentAdmin(req) {
+  const user = req.session.user;
+  if (!user) return null;
+  const admin = findAdmin(store.get('admins'), user.username);
+  return admin && (admin.sessionStamp || '') === user.stamp ? admin : null;
+}
 
 class MasterServer {
   constructor(uploadsDir) {
@@ -81,27 +91,22 @@ class MasterServer {
   _seedAdmins() {
     const admins = store.get('admins');
     if (!admins || admins.length === 0) {
-      store.set('admins', [
-        {
-          username: 'root',
-          passwordHash: bcrypt.hashSync(DEFAULT_ROOT_PASSWORD, 10),
-          role: 'owner',
-          mustChangePassword: true,
-          createdAt: Date.now()
-        }
-      ]);
+      store.set('admins', [createAdmin('root', DEFAULT_ROOT_PASSWORD, 'owner')]);
     }
   }
 
   // ---------- auth ----------
 
+  // Accounts can change underneath a live session (removed in the UI, or reset
+  // from the admin command line), so every request is checked against the store.
   _requireAuth(req, res, next) {
-    if (!req.session.user) return res.status(401).json({ error: 'Not authenticated' });
+    if (!currentAdmin(req)) return res.status(401).json({ error: 'Not authenticated' });
     next();
   }
 
   _requireOwner(req, res, next) {
-    if (!req.session.user || req.session.user.role !== 'owner') {
+    const admin = currentAdmin(req);
+    if (!admin || admin.role !== 'owner') {
       return res.status(403).json({ error: 'Only an owner can do that' });
     }
     next();
@@ -111,11 +116,11 @@ class MasterServer {
     app.post('/api/login', (req, res) => {
       const { username, password } = req.body || {};
       const admins = store.get('admins');
-      const admin = admins.find((a) => a.username.toLowerCase() === String(username || '').toLowerCase());
+      const admin = findAdmin(admins, username);
       if (!admin || !bcrypt.compareSync(String(password || ''), admin.passwordHash)) {
         return res.status(401).json({ error: 'Invalid username or password' });
       }
-      req.session.user = { username: admin.username, role: admin.role };
+      req.session.user = { username: admin.username, stamp: admin.sessionStamp || '' };
       res.json({ username: admin.username, role: admin.role, mustChangePassword: !!admin.mustChangePassword });
     });
 
@@ -124,12 +129,11 @@ class MasterServer {
     });
 
     app.get('/api/me', this._requireAuth, (req, res) => {
-      const admins = store.get('admins');
-      const admin = admins.find((a) => a.username === req.session.user.username);
+      const admin = currentAdmin(req);
       res.json({
-        username: req.session.user.username,
-        role: req.session.user.role,
-        mustChangePassword: !!(admin && admin.mustChangePassword)
+        username: admin.username,
+        role: admin.role,
+        mustChangePassword: !!admin.mustChangePassword
       });
     });
 
@@ -144,7 +148,7 @@ class MasterServer {
       if (!bcrypt.compareSync(String(currentPassword || ''), admin.passwordHash)) {
         return res.status(401).json({ error: 'Current password is incorrect' });
       }
-      admin.passwordHash = bcrypt.hashSync(String(newPassword), 10);
+      admin.passwordHash = hashPassword(newPassword);
       admin.mustChangePassword = false;
       store.set('admins', admins);
       res.json({ ok: true });
@@ -167,23 +171,17 @@ class MasterServer {
     app.post('/api/admins', this._requireOwner, (req, res) => {
       const { username, password, role } = req.body || {};
       const uname = String(username || '').trim();
-      if (!uname || !/^[a-zA-Z0-9._-]{3,32}$/.test(uname)) {
+      if (!USERNAME_RE.test(uname)) {
         return res.status(400).json({ error: 'Username must be 3-32 characters (letters, numbers, . _ -)' });
       }
       if (!password || String(password).length < 8) {
         return res.status(400).json({ error: 'Password must be at least 8 characters' });
       }
       const admins = store.get('admins');
-      if (admins.some((a) => a.username.toLowerCase() === uname.toLowerCase())) {
+      if (findAdmin(admins, uname)) {
         return res.status(409).json({ error: 'That username already exists' });
       }
-      admins.push({
-        username: uname,
-        passwordHash: bcrypt.hashSync(String(password), 10),
-        role: role === 'owner' ? 'owner' : 'admin',
-        mustChangePassword: true,
-        createdAt: Date.now()
-      });
+      admins.push(createAdmin(uname, password, role));
       store.set('admins', admins);
       res.json({ ok: true });
     });

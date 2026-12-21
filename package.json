@@ -6,6 +6,8 @@
   "scripts": {
     "start": "electron .",
     "dev": "electron . --dev",
+    "admin": "node src/cli/admin.js",
+    "test": "node --test test/*.test.js",
     "pack": "electron-builder --dir",
     "dist": "electron-builder",
     "dist:linux": "electron-builder --linux --publish never",
@@ -20,6 +22,7 @@
   "private": true,
   "dependencies": {
     "bcryptjs": "^2.4.3",
+    "conf": "^10.2.0",
     "electron-store": "^8.2.0",
     "express": "^4.19.2",
     "express-session": "^1.18.0",

@@ -21,6 +21,7 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
+      - run: npm test
 
       # Version tag (e.g. v1.0.1): build both installers and attach them to a GitHub Release.
       - name: Build and publish installers
@@ -33,6 +34,12 @@ jobs:
       - name: Build installers
         if: "!startsWith(github.ref, 'refs/tags/v')"
         run: npm run dist:windows
+
+      # Run the same tests through the packaged app's digisign-admin.cmd.
+      - name: Test the packaged admin command line
+        run: npm test
+        env:
+          DIGISIGN_ADMIN_CMD: ${{ github.workspace }}\dist\control\win-unpacked\digisign-admin.cmd
 
       - uses: actions/upload-artifact@v4
         with:
