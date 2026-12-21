@@ -8,9 +8,12 @@
     "dev": "electron . --dev",
     "pack": "electron-builder --dir",
     "dist": "electron-builder",
-    "dist:win": "electron-builder --win --publish never",
     "dist:linux": "electron-builder --linux --publish never",
-    "release": "electron-builder --publish always"
+    "release": "electron-builder --publish always",
+    "dist:control": "node scripts/build-windows.js control",
+    "dist:display": "node scripts/build-windows.js display",
+    "dist:windows": "node scripts/build-windows.js",
+    "release:windows": "node scripts/build-windows.js --publish"
   },
   "author": "Abe",
   "license": "UNLICENSED",
@@ -27,7 +30,8 @@
   },
   "devDependencies": {
     "electron": "^31.0.0",
-    "electron-builder": "^24.13.3"
+    "electron-builder": "^24.13.3",
+    "resedit": "^2.0.3"
   },
   "build": {
     "appId": "com.abe.digisign",
@@ -45,7 +49,8 @@
             "x64"
           ]
         }
-      ]
+      ],
+      "icon": "build/icon.ico"
     },
     "linux": {
       "target": [
@@ -53,7 +58,8 @@
         "deb"
       ],
       "category": "Utility",
-      "maintainer": "Abe"
+      "maintainer": "Abe",
+      "icon": "build/icon.png"
     },
     "directories": {
       "output": "dist"

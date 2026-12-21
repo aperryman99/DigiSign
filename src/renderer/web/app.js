@@ -43,7 +43,8 @@ function showApp() {
   el('app-shell').hidden = false;
   el('whoami').textContent = `${currentUser.username} (${currentUser.role})`;
   el('admins-btn').hidden = currentUser.role !== 'owner';
-  el('change-role-btn').hidden = !window.digisign;
+  // Hidden in the browser, and in the Control Center build (master-only, no role to change).
+  el('change-role-btn').hidden = !window.digisign || !!window.digisign.lockedRole;
   loadState();
   clearInterval(pollTimer);
   pollTimer = setInterval(loadState, 3000);

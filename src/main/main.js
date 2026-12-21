@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, screen, Menu } = require('electron');
+const { app, BrowserWindow, ipcMain, screen, Menu, powerSaveBlocker } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { v4: uuidv4 } = require('uuid');
@@ -8,7 +8,26 @@ const MasterServer = require('./masterServer');
 const SlaveClient = require('./slaveClient');
 const { startBroadcasting } = require('./discovery');
 
+// Role-locked builds ("DigiSign Control Center" / "DigiSign Display") set this
+// in package.json at build time. The generic build leaves it unset and shows
+// the Master/Slave chooser on first launch.
+const LOCKED_ROLE = require('../../package.json').digisignRole || null;
+
 const uploadsDir = path.join(app.getPath('userData'), 'uploads');
+
+// Only one copy per profile: a second launch focuses the running window.
+if (!app.requestSingleInstanceLock()) {
+  app.quit();
+}
+app.on('second-instance', () => {
+  const win = masterWindow || slaveWindow || setupWindow;
+  if (win && !win.isDestroyed()) {
+    if (win.isMinimized()) win.restore();
+    win.focus();
+  }
+});
+
+let displaySleepBlocker = null;
 
 let setupWindow = null;
 let masterWindow = null;
@@ -73,6 +92,16 @@ function createSlaveWindow() {
     }
   });
   slaveWindow.loadFile(path.join(__dirname, '../renderer/slave/display.html'));
+
+  // Signage screens run unattended: recover from renderer crashes or hangs.
+  slaveWindow.webContents.on('render-process-gone', () => {
+    setTimeout(() => {
+      if (slaveWindow && !slaveWindow.isDestroyed()) slaveWindow.reload();
+    }, 2000);
+  });
+  slaveWindow.on('unresponsive', () => {
+    if (slaveWindow && !slaveWindow.isDestroyed()) slaveWindow.reload();
+  });
 }
 
 async function startMaster() {
@@ -113,10 +142,15 @@ function startSlave() {
 
   createSlaveWindow();
   slaveClient.start();
+
+  // Keep the screen on. (The Display installer also registers auto-start at login.)
+  if (displaySleepBlocker === null) displaySleepBlocker = powerSaveBlocker.start('prevent-display-sleep');
 }
 
 app.whenReady().then(() => {
   fs.mkdirSync(uploadsDir, { recursive: true });
+
+  if (LOCKED_ROLE && store.get('mode') !== LOCKED_ROLE) store.set('mode', LOCKED_ROLE);
 
   const mode = store.get('mode');
   if (mode === 'master') startMaster().catch((err) => console.error('[master] failed to start', err));
@@ -152,6 +186,13 @@ function resetToSetup(win) {
   if (win && !win.isDestroyed()) win.close();
   masterWindow = null;
   slaveWindow = null;
+  if (LOCKED_ROLE) {
+    // Role-locked build: restart in the same role instead of showing the chooser.
+    store.set('mode', LOCKED_ROLE);
+    if (LOCKED_ROLE === 'master') startMaster().catch((err) => console.error('[master] failed to start', err));
+    else startSlave();
+    return;
+  }
   createSetupWindow();
 }
 
@@ -163,6 +204,8 @@ ipcMain.handle('slave:reset-mode', () => {
   store.set('cachedOverlay', null);
   resetToSetup(slaveWindow);
 });
+
+ipcMain.on('app:locked-role', (event) => { event.returnValue = LOCKED_ROLE; });
 
 // ---------- IPC: slave display ----------
 

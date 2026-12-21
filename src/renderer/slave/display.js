@@ -164,7 +164,10 @@ window.digisign.onSlaveReload(() => window.location.reload());
 
 window.addEventListener('keydown', (e) => {
   if (e.ctrlKey && e.shiftKey && (e.key === 'R' || e.key === 'r')) {
-    if (confirm('Reset this device and choose a new role?')) {
+    const msg = window.digisign.lockedRole
+      ? 'Reset this display? It will forget its control center and pair again.'
+      : 'Reset this device and choose a new role?';
+    if (confirm(msg)) {
       window.digisign.resetSlaveMode();
     }
   }

@@ -1,6 +1,9 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('digisign', {
+  // 'master' | 'slave' for role-locked builds, null for the generic build
+  lockedRole: ipcRenderer.sendSync('app:locked-role'),
+
   // setup
   chooseMode: (mode) => ipcRenderer.invoke('setup:choose-mode', mode),
 

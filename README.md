@@ -1,53 +1,72 @@
 # DigiSign
 
-LAN digital signage: one PC runs as the **master** (control center + web admin), any number of PCs run as **slaves** (full-screen kiosk displays). Slaves find the master automatically over the local network.
+LAN digital signage for Windows. One PC runs the **Control Center** (the admin app and web site), and any number of PCs run **DigiSign Display** (full-screen kiosk screens). Displays find the Control Center automatically over the local network.
 
-## Install (end users)
+## Installers
 
-Download the latest installer from the [Releases](https://github.com/aperryman99/digisign/releases) page:
+There are two Windows installers. Get them from the [Releases](https://github.com/aperryman99/digisign/releases) page, or build them yourself (below).
 
-| Platform | File |
+| Installer | Install it on | What it does |
+| --- | --- | --- |
+| `DigiSign-Control-Center-Setup-<version>.exe` | The one PC that manages content | Opens the Control Center. The admin site is also reachable from any browser on the LAN at `http://<control-center-ip>:7845/`. |
+| `DigiSign-Display-Setup-<version>.exe` | Every screen PC | Runs full screen, connects to the Control Center it finds on the LAN, and starts automatically when the PC logs in. |
+
+Both installers:
+- install for all users (Program Files) and ask for admin rights once,
+- add a Windows Firewall rule for the app, so the LAN traffic works without prompts,
+- create Start menu and desktop shortcuts, and register a normal uninstaller.
+
+Each app is locked to its role, so staff never see a Master/Slave choice. Both can be installed on the same PC for testing; they keep separate settings.
+
+### First run
+1. Install the Control Center and sign in with `root` / `testing123!`. You'll be forced to choose a new password.
+2. Install the Display app on each screen PC. It shows up in the Control Center within a few seconds.
+
+### Display shortcuts
+| Keys | Action |
 | --- | --- |
-| Windows | `DigiSign-<version>-win-x64.exe` (installer) |
-| Linux | `DigiSign-<version>-linux-x86_64.AppImage` or `DigiSign-<version>-linux-amd64.deb` |
+| Ctrl+Shift+R | Forget the Control Center and pair again |
+| Ctrl+Shift+Q | Close the display (for troubleshooting) |
 
-On first launch, choose **Master** or **Slave**.
-
-- **Master** opens the Control Center and serves the admin site at `http://<master-ip>:7845/`. First login: `root` / `testing123!` (you are forced to change it).
-- **Slave** goes full screen and connects to the master it discovers on the LAN.
-
-### Network ports
-Allow these through the firewall on the master (Windows will prompt on first run):
-
+### Network
 | Port | Protocol | Purpose |
 | --- | --- | --- |
-| 7845 | TCP | Admin web UI + slave connections |
-| 41234 | UDP | Master discovery broadcast |
+| 7845 | TCP | Admin site and display connections (Control Center) |
+| 41234 | UDP | Discovery broadcast from the Control Center to displays |
 
-Settings, uploads and the admin accounts are stored per machine in the app's user-data folder (`%APPDATA%\digisign` on Windows, `~/.config/digisign` on Linux).
+The installers open these through the firewall. Displays and the Control Center must be on the same subnet for discovery.
 
-## Development
+### Data
+Settings, admin accounts and uploaded media are kept per PC in `%APPDATA%\DigiSign Control Center` or `%APPDATA%\DigiSign Display`. Uninstalling keeps them, so a reinstall picks up where it left off.
+
+## Building
 
 Requires Node.js 20+.
 
 ```bash
 npm install
-npm start              # run the app
-npm run dist:win       # build Windows installer into dist/ (run on Windows)
-npm run dist:linux     # build AppImage + .deb into dist/ (run on Linux)
+npm start               # run from source (shows the Master/Slave chooser)
+npm run dist:windows    # build both installers into dist/control and dist/display
+npm run dist:control    # just the Control Center installer
+npm run dist:display    # just the Display installer
 ```
 
-On Windows you can also double-click `Start DigiSign.bat`. `Start DigiSign (Test Slave).bat` runs a second instance with its own profile so you can test master and slave on one PC.
+The Windows build also works from Linux or macOS without Wine (see `scripts/build-windows.js`).
+
+On Windows, `Start DigiSign.bat` runs from source, and `Start DigiSign (Test Slave).bat` runs a second copy with its own profile, so you can test both roles on one PC.
 
 ## Releasing
 
-GitHub Actions (`.github/workflows/build.yml`) builds Windows and Linux installers on every push to `main` and attaches them to the workflow run as downloadable artifacts.
+GitHub Actions (`.github/workflows/build.yml`) builds both installers on every push to `main` and attaches them to the workflow run.
 
 To publish a release:
 
 ```bash
-npm version patch      # bumps version in package.json and creates a vX.Y.Z tag
+npm version patch       # bumps the version and creates a vX.Y.Z tag
 git push --follow-tags
 ```
 
-The tag build uploads the installers to a GitHub Release for that version.
+The tag build uploads both installers to a GitHub Release for that version.
+
+## Not yet done
+- **Code signing.** The installers aren't signed, so Windows SmartScreen shows "Windows protected your PC" the first time (More info, then Run anyway). Add a code-signing certificate (`CSC_LINK` / `CSC_KEY_PASSWORD` secrets) to remove that.
