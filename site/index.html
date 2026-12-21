@@ -100,6 +100,10 @@
   details summary { cursor: pointer; color: var(--text); }
   details .cmd { margin-top: 10px; }
 
+  .update { margin-top: 28px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; }
+  .update h2 { font-size: 1.15rem; margin: 0 0 6px; }
+  .update p { color: var(--muted); margin: 0 0 14px; }
+
   footer { margin-top: 40px; color: var(--muted); font-size: 0.88rem; text-align: center; }
 </style>
 </head>
@@ -143,6 +147,16 @@
     </details>
   </section>
 
+
+  <section class="update">
+    <h2>Already installed? Update it</h2>
+    <p>Run this on any DigiSign PC. It finds the installed apps (Display, Control Center or both), installs the latest version silently and restarts them. Settings, accounts and media are kept.</p>
+    <div class="cmd">
+      <code id="cmd-update"></code>
+      <button class="copy" type="button" data-copy-target="cmd-update">Copy</button>
+    </div>
+  </section>
+
   <div class="grid">
     <div class="card">
       <h2>First run</h2>
@@ -165,7 +179,7 @@
   </div>
 
   <footer>
-    <a href="/install.ps1">View the install script</a> · <a href="https://github.com/aperryman99/DigiSign">Source on GitHub</a>
+    <a href="/install.ps1">View the install script</a> · <a href="/update.ps1">View the update script</a> · <a href="https://github.com/aperryman99/DigiSign">Source on GitHub</a>
   </footer>
 </div>
 
@@ -187,6 +201,10 @@
         (quiet ? '<span class="v">$DigiSignQuiet</span>=<span class="v">$true</span>; ' : '') +
         '<span class="k">irm</span> ' + esc(url) + ' | <span class="k">iex</span>';
     }
+
+    var cmdUpdate = document.getElementById('cmd-update');
+    cmdUpdate.innerHTML = '<span class="k">irm</span> ' + esc(origin + '/update.ps1') + ' | <span class="k">iex</span>';
+    cmdUpdate.dataset.copy = 'irm ' + origin + '/update.ps1 | iex';
 
     var cmdText = document.getElementById('cmd-text');
     var cmdQuiet = document.getElementById('cmd-quiet');

@@ -63,7 +63,11 @@ On Windows, `Start DigiSign.bat` runs from source, and `Start DigiSign (Test Sla
 $DigiSignRole='Display'; irm https://<your-site>.pages.dev/install.ps1 | iex
 ```
 
-`site/install.ps1` finds the latest GitHub Release, downloads the matching installer and runs it (asking for admin rights). Leave out `$DigiSignRole` to be asked which app; add `$DigiSignQuiet=$true;` for a silent install. The page builds the command from its own address, so it works on any domain.
+`site/install.ps1` finds the latest GitHub Release, downloads the matching installer and runs it (asking for admin rights). Leave out `$DigiSignRole` to be asked which app; add `$DigiSignQuiet=$true;` for a silent install.
+
+To update a PC that already has DigiSign, run `irm https://<your-site>.pages.dev/update.ps1 | iex`. `site/update.ps1` finds the installed apps (Display, Control Center or both), and if the latest release is newer it installs it silently and restarts the app, keeping settings and media. Set `$DigiSignForce=$true;` first to reinstall anyway.
+
+The page builds the command from its own address, so it works on any domain.
 
 To deploy: in Cloudflare, **Workers & Pages > Create > Pages > Connect to Git**, pick this repo, set **Framework preset** to *None*, leave **Build command** empty, and set **Build output directory** to `site`. Every push to `main` redeploys it.
 
