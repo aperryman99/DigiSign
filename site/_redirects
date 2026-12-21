@@ -1,0 +1,3 @@
+# Short alias: irm https://<site>/install | iex
+/install  /install.ps1  200
+/update   /update.ps1   200

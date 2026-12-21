@@ -1,0 +1,21 @@
+/install.ps1
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: no-cache
+  X-Content-Type-Options: nosniff
+
+/install
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: no-cache
+
+/*
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+
+/update.ps1
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: no-cache
+  X-Content-Type-Options: nosniff
+
+/update
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: no-cache

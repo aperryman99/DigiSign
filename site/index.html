@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install DigiSign</title>
+<meta name="description" content="Install DigiSign LAN digital signage on Windows with one PowerShell command.">
+<link rel="icon" type="image/png" href="/icon.png">
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: #161b22;
+    --panel-2: #1c232d;
+    --line: #2b3440;
+    --text: #e6edf3;
+    --muted: #9aa7b4;
+    --accent: #ea580c;
+    --accent-2: #fb923c;
+    --ok: #22c55e;
+    --code: #0a0e14;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(1200px 600px at 50% -200px, #3a2214 0%, var(--bg) 60%) no-repeat, var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    min-height: 100vh;
+  }
+  a { color: var(--accent-2); }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 48px 20px 64px; }
+
+  header { display: flex; align-items: center; gap: 16px; margin-bottom: 8px; }
+  header img { width: 56px; height: 56px; border-radius: 12px; }
+  header h1 { margin: 0; font-size: 2rem; letter-spacing: -0.02em; }
+  .lead { color: var(--muted); font-size: 1.08rem; margin: 8px 0 32px; max-width: 640px; }
+
+  .tabs { display: flex; gap: 8px; margin-bottom: 0; }
+  @media (max-width: 560px) { .tab { flex: 1; padding: 10px 12px; } .panel { border-radius: 0 0 var(--radius) var(--radius); } }
+  .tab {
+    appearance: none; border: 1px solid var(--line); border-bottom: none;
+    background: transparent; color: var(--muted);
+    padding: 12px 18px; border-radius: var(--radius) var(--radius) 0 0;
+    font: inherit; font-weight: 600; cursor: pointer;
+  }
+  .tab[aria-selected="true"] { background: var(--panel); color: var(--text); }
+  .tab small { display: block; font-weight: 400; font-size: 0.8rem; color: var(--muted); }
+
+  .panel {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 0 var(--radius) var(--radius) var(--radius);
+    padding: 24px;
+  }
+  .panel p { margin: 0 0 14px; }
+
+  .cmd {
+    display: flex; align-items: stretch; gap: 0;
+    background: var(--code); border: 1px solid var(--line); border-radius: 10px;
+    overflow: hidden;
+  }
+  .cmd code {
+    flex: 1; padding: 16px 18px; overflow-x: auto; white-space: nowrap;
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: 0.95rem;
+    color: #c9d1d9;
+  }
+  .cmd code .v { color: #79c0ff; }
+  .cmd code .s { color: #a5d6ff; }
+  .cmd code .k { color: #ff7b72; }
+  .copy {
+    appearance: none; border: none; border-left: 1px solid var(--line);
+    background: var(--accent); color: white; font: inherit; font-weight: 600;
+    padding: 0 22px; cursor: pointer; min-width: 110px;
+  }
+  .copy:hover { background: #c2410c; }
+  .copy.done { background: var(--ok); }
+
+  .steps { counter-reset: s; list-style: none; padding: 0; margin: 22px 0 0; display: grid; gap: 10px; }
+  .steps li { counter-increment: s; display: flex; gap: 12px; align-items: baseline; color: var(--muted); }
+  .steps li::before {
+    content: counter(s); flex: none; width: 24px; height: 24px; border-radius: 50%;
+    background: var(--panel-2); border: 1px solid var(--line); color: var(--text);
+    font-size: 0.8rem; display: inline-grid; place-items: center;
+  }
+  .steps b { color: var(--text); }
+  kbd {
+    font-family: inherit; font-size: 0.85em; background: var(--panel-2);
+    border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 1px 6px; color: var(--text);
+  }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 28px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+  .card h2 { font-size: 1.05rem; margin: 0 0 8px; }
+  .card p, .card ul { color: var(--muted); margin: 0; font-size: 0.95rem; }
+  .card ul { padding-left: 18px; }
+  .card code { font-family: ui-monospace, Consolas, monospace; font-size: 0.9em; color: var(--text); }
+
+  details { margin-top: 18px; color: var(--muted); }
+  details summary { cursor: pointer; color: var(--text); }
+  details .cmd { margin-top: 10px; }
+
+  .update { margin-top: 28px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; }
+  .update h2 { font-size: 1.15rem; margin: 0 0 6px; }
+  .update p { color: var(--muted); margin: 0 0 14px; }
+
+  footer { margin-top: 40px; color: var(--muted); font-size: 0.88rem; text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="/icon.png" alt="">
+    <h1>Install DigiSign</h1>
+  </header>
+  <p class="lead">LAN digital signage for Windows. Pick the app for this PC, copy the command, and paste it into PowerShell. It downloads the latest installer and runs it.</p>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tab-display" aria-selected="true" aria-controls="panel" data-role="Display">
+      DigiSign Display<small>Every screen PC</small>
+    </button>
+    <button class="tab" role="tab" id="tab-control" aria-selected="false" aria-controls="panel" data-role="Control">
+      Control Center<small>The one PC that manages content</small>
+    </button>
+  </div>
+
+  <section class="panel" id="panel" role="tabpanel">
+    <p id="role-desc"></p>
+    <div class="cmd">
+      <code id="cmd-text"></code>
+      <button class="copy" id="copy-btn" type="button" data-copy-target="cmd-text">Copy</button>
+    </div>
+
+    <ol class="steps">
+      <li><span>Press <kbd>Win</kbd> + <kbd>X</kbd> and choose <b>Terminal</b> or <b>Windows PowerShell</b>.</span></li>
+      <li><span>Paste the command with <kbd>Ctrl</kbd> + <kbd>V</kbd> (or right-click) and press <kbd>Enter</kbd>.</span></li>
+      <li><span>Click <b>Yes</b> when Windows asks for admin rights, then follow the installer.</span></li>
+    </ol>
+
+    <details>
+      <summary>Silent install for rolling out many PCs</summary>
+      <p>Installs with default options, no installer windows, and starts the app when it's done. You still approve admin rights once per PC.</p>
+      <div class="cmd">
+        <code id="cmd-quiet"></code>
+        <button class="copy" type="button" data-copy-target="cmd-quiet">Copy</button>
+      </div>
+    </details>
+  </section>
+
+
+  <section class="update">
+    <h2>Already installed? Update it</h2>
+    <p>Run this on any DigiSign PC. It finds the installed apps (Display, Control Center or both), installs the latest version silently and restarts them. Settings, accounts and media are kept.</p>
+    <div class="cmd">
+      <code id="cmd-update"></code>
+      <button class="copy" type="button" data-copy-target="cmd-update">Copy</button>
+    </div>
+  </section>
+
+  <div class="grid">
+    <div class="card">
+      <h2>First run</h2>
+      <ul>
+        <li>Install the Control Center first and sign in with <code>root</code> / <code>testing123!</code>. You'll pick a new password.</li>
+        <li>Displays appear in the Control Center within a few seconds of installing.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>Network</h2>
+      <ul>
+        <li>All PCs must be on the same network (subnet).</li>
+        <li>Ports: TCP <code>7845</code> and UDP <code>41234</code>. The installers open them in Windows Firewall.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>Prefer a download?</h2>
+      <p>Get the <code>.exe</code> installers from the <a href="https://github.com/aperryman99/DigiSign/releases/latest">latest release</a>. If SmartScreen warns you, choose <b>More info</b>, then <b>Run anyway</b>.</p>
+    </div>
+  </div>
+
+  <footer>
+    <a href="/install.ps1">View the install script</a> · <a href="/update.ps1">View the update script</a> · <a href="https://github.com/aperryman99/DigiSign">Source on GitHub</a>
+  </footer>
+</div>
+
+<script>
+  (function () {
+    var origin = location.origin && location.origin.indexOf('http') === 0 ? location.origin : 'https://YOUR-SITE.pages.dev';
+    var url = origin + '/install.ps1';
+    var desc = {
+      Display: 'Runs full screen on a TV or monitor, finds the Control Center on its own, and starts every time the PC logs in.',
+      Control: 'The admin app. Upload media, build playlists, and manage every display. Install it on one PC only.'
+    };
+
+    function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+    function plain(role, quiet) {
+      return "$DigiSignRole='" + role + "'; " + (quiet ? '$DigiSignQuiet=$true; ' : '') + 'irm ' + url + ' | iex';
+    }
+    function pretty(role, quiet) {
+      return '<span class="v">$DigiSignRole</span>=<span class="s">\'' + role + '\'</span>; ' +
+        (quiet ? '<span class="v">$DigiSignQuiet</span>=<span class="v">$true</span>; ' : '') +
+        '<span class="k">irm</span> ' + esc(url) + ' | <span class="k">iex</span>';
+    }
+
+    var cmdUpdate = document.getElementById('cmd-update');
+    cmdUpdate.innerHTML = '<span class="k">irm</span> ' + esc(origin + '/update.ps1') + ' | <span class="k">iex</span>';
+    cmdUpdate.dataset.copy = 'irm ' + origin + '/update.ps1 | iex';
+
+    var cmdText = document.getElementById('cmd-text');
+    var cmdQuiet = document.getElementById('cmd-quiet');
+    var tabs = document.querySelectorAll('.tab');
+
+    function select(role) {
+      tabs.forEach(function (t) { t.setAttribute('aria-selected', String(t.dataset.role === role)); });
+      document.getElementById('role-desc').textContent = desc[role];
+      cmdText.innerHTML = pretty(role, false); cmdText.dataset.copy = plain(role, false);
+      cmdQuiet.innerHTML = pretty(role, true); cmdQuiet.dataset.copy = plain(role, true);
+      if (location.hash !== '#' + role.toLowerCase()) history.replaceState(null, '', '#' + role.toLowerCase());
+    }
+    tabs.forEach(function (t) { t.addEventListener('click', function () { select(t.dataset.role); }); });
+    select(location.hash === '#control' ? 'Control' : 'Display');
+
+    function copyText(text) {
+      if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+      return new Promise(function (resolve, reject) {
+        var ta = document.createElement('textarea');
+        ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy') ? resolve() : reject(); } catch (e) { reject(e); }
+        document.body.removeChild(ta);
+      });
+    }
+    document.querySelectorAll('.copy').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var target = document.getElementById(btn.dataset.copyTarget);
+        copyText(target.dataset.copy).then(function () {
+          btn.textContent = 'Copied!'; btn.classList.add('done');
+          setTimeout(function () { btn.textContent = 'Copy'; btn.classList.remove('done'); }, 1800);
+        }, function () {
+          var r = document.createRange(); r.selectNodeContents(target);
+          var sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+          btn.textContent = 'Press Ctrl+C';
+        });
+      });
+    });
+  })();
+</script>
+</body>
+</html>
