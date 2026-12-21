@@ -15,13 +15,17 @@ const outDir = path.join(__dirname, '../dist/control');
 const installer = path.join(outDir, fs.readdirSync(outDir).find((f) => f.endsWith('.exe')));
 
 const sleep = (ms) => new Promise((r) => { setTimeout(r, ms); });
-const appRunning = () => execFileSync('tasklist', ['/FI', `IMAGENAME eq ${APP}.exe`], { encoding: 'utf8' }).includes('.exe');
+// CSV because tasklist's default table cuts off names this long.
+const processes = () => execFileSync('tasklist', ['/FO', 'CSV', '/NH'], { encoding: 'utf8' });
+const appRunning = () => processes().includes(`"${APP}.exe"`);
 
 async function waitFor(what, check) {
   for (let i = 0; i < 90; i++) {
     if (check()) return;
     await sleep(1000);
   }
+  console.error(processes());
+  console.error(fs.existsSync(installDir) ? fs.readdirSync(installDir) : `${installDir} is missing`);
   throw new Error(`Timed out waiting for: ${what}`);
 }
 
