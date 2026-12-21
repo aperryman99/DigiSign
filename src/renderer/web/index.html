@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>DigiSign — Control Center</title>
+<link rel="stylesheet" href="theme.css" />
+<link rel="stylesheet" href="app.css" />
+</head>
+<body>
+
+  <!-- LOGIN SCREEN -->
+  <div id="login-screen" class="login-screen">
+    <form id="login-form" class="login-card">
+      <div class="brand-mark lg">DS</div>
+      <h1>DigiSign</h1>
+      <p class="dim">Sign in to manage this network's displays.</p>
+      <div class="field">
+        <label>Username</label>
+        <input type="text" id="login-username" autocomplete="username" required />
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="login-password" autocomplete="current-password" required />
+      </div>
+      <div class="login-error" id="login-error" hidden></div>
+      <button type="submit" class="btn btn-primary login-submit">Sign in</button>
+    </form>
+  </div>
+
+  <!-- APP SHELL -->
+  <div class="app" id="app-shell" hidden>
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">DS</div>
+        <div>
+          <div class="brand-title">DigiSign</div>
+          <div class="brand-sub" id="self-info">—</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn" id="overlay-btn">Sponsor Overlay</button>
+        <button class="btn" id="admins-btn" hidden>Admins</button>
+        <div class="user-menu">
+          <button class="btn btn-ghost" id="user-menu-btn"><span id="whoami">—</span> &#9662;</button>
+          <div class="user-menu-drop" id="user-menu-drop" hidden>
+            <button class="user-menu-item" id="change-password-btn">Change password</button>
+            <button class="user-menu-item" id="change-role-btn" hidden>Change this device's role</button>
+            <button class="user-menu-item danger" id="logout-btn">Log out</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="body">
+      <aside class="sidebar">
+        <div class="sidebar-head">
+          <span>Displays</span>
+          <span class="count-badge" id="device-count">0</span>
+        </div>
+        <div id="pending-banner" class="pending-banner" hidden>
+          <span id="pending-text"></span>
+        </div>
+        <div id="device-list" class="device-list"></div>
+        <div id="empty-devices" class="empty-devices">
+          <p>No displays yet.</p>
+          <p class="dim">Launch DigiSign in <strong>Slave</strong> mode on another PC in this room — it will appear here automatically.</p>
+        </div>
+      </aside>
+
+      <main class="content" id="content">
+        <div class="placeholder" id="placeholder">
+          <div class="placeholder-icon">&#128250;</div>
+          <h2>Select a display</h2>
+          <p>Choose a device on the left to manage its playlist, or approve it if it's waiting for pairing.</p>
+        </div>
+
+        <div class="device-detail" id="device-detail" hidden>
+          <div class="detail-header">
+            <div>
+              <h2 id="detail-name">—</h2>
+              <div class="detail-meta" id="detail-meta">—</div>
+            </div>
+            <div class="detail-actions">
+              <span class="pill" id="detail-status"></span>
+              <button class="btn btn-sm" id="btn-identify">Identify</button>
+              <button class="btn btn-sm" id="btn-reload">Reload</button>
+              <button class="btn btn-sm btn-danger" id="btn-block">Block</button>
+              <button class="btn btn-sm btn-danger" id="btn-remove">Remove</button>
+            </div>
+          </div>
+
+          <div class="pending-cta" id="pending-cta" hidden>
+            <span>This display is waiting for approval before it can receive content.</span>
+            <button class="btn btn-primary btn-sm" id="btn-approve">Approve display</button>
+          </div>
+
+          <div class="blocked-cta" id="blocked-cta" hidden>
+            <span>This display is blocked and will not receive content.</span>
+            <button class="btn btn-primary btn-sm" id="btn-unblock">Unblock</button>
+          </div>
+
+          <section class="playlist-section">
+            <div class="section-head">
+              <h3>Playlist</h3>
+              <div class="add-controls">
+                <button class="btn btn-sm" id="add-image-btn">+ Add images</button>
+                <input type="file" id="image-file-input" accept="image/*" multiple hidden />
+                <div class="add-website">
+                  <input type="url" id="website-url" placeholder="https://example.com" />
+                  <input type="number" id="website-duration" placeholder="sec" min="3" value="15" />
+                  <button class="btn btn-sm" id="add-website-btn">+ Add website</button>
+                </div>
+              </div>
+            </div>
+            <div class="playlist-bulk" id="playlist-bulk" hidden>
+              <span class="dim">Show each for</span>
+              <input type="number" id="bulk-duration" min="3" value="10" />
+              <span class="dim">sec</span>
+              <button class="btn btn-sm" id="apply-bulk-duration">Apply to all</button>
+              <span class="bulk-sep"></span>
+              <button class="btn btn-sm btn-ghost" id="shuffle-playlist">Shuffle</button>
+              <button class="btn btn-sm btn-ghost" id="clear-playlist">Clear all</button>
+            </div>
+
+            <div class="playlist-drop" id="playlist-drop">
+              <div class="playlist-items" id="playlist-items"></div>
+              <div class="playlist-empty" id="playlist-empty">
+                No content assigned. Add images above, or drag and drop a folder of images here.
+              </div>
+              <div class="drop-hint" id="drop-hint">Drop images to add them to the playlist</div>
+            </div>
+
+            <div class="playlist-save-row">
+              <span class="dim" id="playlist-dirty-note"></span>
+              <div class="save-actions">
+                <button class="btn" id="push-many-btn">Push to displays&hellip;</button>
+                <button class="btn btn-primary" id="save-playlist-btn">Push to this display</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Push playlist to many displays -->
+  <div class="overlay-backdrop" id="push-backdrop" hidden>
+    <div class="overlay-panel">
+      <div class="overlay-panel-head">
+        <h3>Push playlist to displays</h3>
+        <button class="btn btn-ghost btn-sm" id="push-close">Close</button>
+      </div>
+      <p class="dim" id="push-summary">&mdash;</p>
+
+      <div class="push-mode">
+        <label class="radio-row">
+          <input type="radio" name="push-mode" value="replace" checked />
+          <span>Replace &mdash; these displays show only this playlist</span>
+        </label>
+        <label class="radio-row">
+          <input type="radio" name="push-mode" value="append" />
+          <span>Add to the end &mdash; keep what each display already shows</span>
+        </label>
+      </div>
+
+      <div class="push-targets-head">
+        <h4 class="subhead">Displays</h4>
+        <div class="push-select-actions">
+          <button class="btn btn-sm btn-ghost" id="push-select-all">Select all</button>
+          <button class="btn btn-sm btn-ghost" id="push-select-none">None</button>
+        </div>
+      </div>
+      <div class="push-targets" id="push-targets"></div>
+      <div class="admin-error" id="push-error" hidden></div>
+
+      <div class="overlay-panel-foot">
+        <button class="btn btn-primary" id="push-confirm">Push to selected displays</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sponsor overlay panel -->
+  <div class="overlay-backdrop" id="overlay-backdrop" hidden>
+    <div class="overlay-panel">
+      <div class="overlay-panel-head">
+        <h3>Sponsor Overlay</h3>
+        <button class="btn btn-ghost btn-sm" id="overlay-close">Close</button>
+      </div>
+      <p class="dim">Shown on top of every approved display — great for a title sponsor badge during an event.</p>
+
+      <label class="toggle-row">
+        <input type="checkbox" id="overlay-enabled" />
+        <span>Enable sponsor overlay on all displays</span>
+      </label>
+
+      <div class="overlay-form">
+        <div class="field">
+          <label>Logo image</label>
+          <div class="image-picker">
+            <div class="image-preview" id="overlay-image-preview">No image</div>
+            <button class="btn btn-sm" id="overlay-pick-image">Choose image…</button>
+            <input type="file" id="overlay-file-input" accept="image/*" hidden />
+            <button class="btn btn-sm btn-ghost" id="overlay-clear-image">Clear</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Text (optional, shown next to / instead of logo)</label>
+          <input type="text" id="overlay-text" placeholder="Presented by Acme Corp" />
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Position</label>
+            <select id="overlay-position">
+              <option value="top-left">Top left</option>
+              <option value="top-right">Top right</option>
+              <option value="bottom-left">Bottom left</option>
+              <option value="bottom-right" selected>Bottom right</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Size</label>
+            <select id="overlay-size">
+              <option value="small">Small</option>
+              <option value="medium" selected>Medium</option>
+              <option value="large">Large</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Opacity: <span id="overlay-opacity-val">95%</span></label>
+          <input type="range" id="overlay-opacity" min="30" max="100" value="95" />
+        </div>
+      </div>
+
+      <div class="overlay-panel-foot">
+        <button class="btn btn-primary" id="overlay-apply">Apply to all displays</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admins panel -->
+  <div class="overlay-backdrop" id="admins-backdrop" hidden>
+    <div class="overlay-panel">
+      <div class="overlay-panel-head">
+        <h3>Admins</h3>
+        <button class="btn btn-ghost btn-sm" id="admins-close">Close</button>
+      </div>
+      <p class="dim">Anyone with an account here can sign in to this control center from a browser anywhere on the network.</p>
+
+      <div class="admin-list" id="admin-list"></div>
+
+      <div class="overlay-form">
+        <h4 class="subhead">Add an admin</h4>
+        <div class="field">
+          <label>Username</label>
+          <input type="text" id="new-admin-username" placeholder="jsmith" />
+        </div>
+        <div class="field">
+          <label>Temporary password</label>
+          <input type="password" id="new-admin-password" placeholder="At least 8 characters" />
+        </div>
+        <div class="field">
+          <label>Role</label>
+          <select id="new-admin-role">
+            <option value="admin" selected>Admin</option>
+            <option value="owner">Owner</option>
+          </select>
+        </div>
+        <div class="admin-error" id="admin-error" hidden></div>
+      </div>
+
+      <div class="overlay-panel-foot">
+        <button class="btn btn-primary" id="add-admin-btn">Add admin</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Forced / voluntary password change modal -->
+  <div class="modal-backdrop" id="password-modal-backdrop" hidden>
+    <div class="modal-card">
+      <h3 id="password-modal-title">Change your password</h3>
+      <p class="dim" id="password-modal-sub">Choose a new password for your account.</p>
+      <div class="field" id="current-password-field">
+        <label>Current password</label>
+        <input type="password" id="current-password" autocomplete="current-password" />
+      </div>
+      <div class="field">
+        <label>New password</label>
+        <input type="password" id="new-password" autocomplete="new-password" placeholder="At least 8 characters" />
+      </div>
+      <div class="field">
+        <label>Confirm new password</label>
+        <input type="password" id="confirm-password" autocomplete="new-password" />
+      </div>
+      <div class="login-error" id="password-error" hidden></div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="password-cancel-btn">Cancel</button>
+        <button class="btn btn-primary" id="password-submit-btn">Update password</button>
+      </div>
+    </div>
+  </div>
+
+<script src="app.js"></script>
+</body>
+</html>

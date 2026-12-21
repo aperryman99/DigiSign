@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+out/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Local test profiles / runtime data (contain password hashes, session secrets, uploads)
+.test-slave-profile/
+.test-*-profile/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>DigiSign Display</title>
+<link rel="stylesheet" href="../shared/theme.css" />
+<link rel="stylesheet" href="display.css" />
+</head>
+<body>
+  <div id="stage" class="stage">
+    <div id="content-layer" class="content-layer"></div>
+
+    <div id="status-screen" class="status-screen">
+      <div class="status-logo">DS</div>
+      <div class="status-title" id="status-title">Looking for DigiSign master…</div>
+      <div class="status-sub" id="status-sub">Make sure a master device is running on this network.</div>
+    </div>
+
+    <div id="overlay-layer" class="overlay-layer" hidden>
+      <div id="overlay-chip" class="overlay-chip">
+        <img id="overlay-img" class="overlay-img" hidden />
+        <span id="overlay-text" class="overlay-text"></span>
+      </div>
+    </div>
+
+    <div id="identify-layer" class="identify-layer" hidden>
+      <div class="identify-name" id="identify-name"></div>
+    </div>
+
+    <div class="conn-dot" id="conn-dot"></div>
+  </div>
+
+<script src="display.js"></script>
+</body>
+</html>

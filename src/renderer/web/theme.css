@@ -1,0 +1,124 @@
+:root {
+  --bg: #0a0a0c;
+  --bg-elevated: #131316;
+  --bg-card: #19191d;
+  --bg-card-hover: #202024;
+  --border: #2a2a2f;
+  --border-soft: #212125;
+  --text: #f2f2f0;
+  --text-dim: #9a9aa0;
+  --text-faint: #66666c;
+
+  --orange: #ff6a1f;
+  --orange-strong: #ff7f3f;
+  --orange-dim: rgba(255, 106, 31, 0.14);
+  --orange-border: rgba(255, 106, 31, 0.4);
+
+  --green: #33d17a;
+  --red: #ff5252;
+  --yellow: #ffb020;
+
+  --radius: 10px;
+  --radius-sm: 7px;
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+
+  font-family: -apple-system, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+/* Guarantee [hidden] always wins, even over components that set their own
+   `display` (flex/inline-flex/etc.) at equal specificity. */
+[hidden] { display: none !important; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: inherit;
+  -webkit-font-smoothing: antialiased;
+}
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #2c2c31; border-radius: 8px; }
+::-webkit-scrollbar-thumb:hover { background: #3a3a40; }
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+.btn:hover { background: var(--bg-card-hover); border-color: #38383e; }
+.btn:active { transform: translateY(1px); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.btn-primary {
+  background: var(--orange);
+  border-color: var(--orange);
+  color: #17100a;
+}
+.btn-primary:hover { background: var(--orange-strong); border-color: var(--orange-strong); }
+
+.btn-ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--text-dim);
+}
+.btn-ghost:hover { background: var(--bg-card); color: var(--text); }
+
+.btn-danger {
+  background: transparent;
+  border-color: rgba(255, 82, 82, 0.35);
+  color: var(--red);
+}
+.btn-danger:hover { background: rgba(255, 82, 82, 0.1); }
+
+.btn-sm { padding: 6px 11px; font-size: 12px; }
+
+input[type="text"], input[type="number"], input[type="url"], input[type="password"], select {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: var(--radius-sm);
+  padding: 9px 11px;
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+input:focus, select:focus { border-color: var(--orange-border); }
+input::placeholder { color: var(--text-faint); }
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+.dot-green { background: var(--green); box-shadow: 0 0 6px var(--green); }
+.dot-orange { background: var(--orange); box-shadow: 0 0 6px var(--orange); }
+.dot-red { background: var(--red); }
+.dot-gray { background: var(--text-faint); }
