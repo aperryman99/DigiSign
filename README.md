@@ -47,9 +47,12 @@ In PowerShell, type `.\digisign-admin` instead.
 | `users set-role <username> <admin\|owner>` | Promote or demote an account |
 | `users remove <username>` | Delete an account and sign it out |
 | `sign-out <username>` / `sign-out --all` | End web sessions without changing passwords |
+| `update` | Install the latest GitHub release, then restart the Control Center |
+| `update --check` | Only show whether an update is available |
 
 - Temporary passwords are generated and shown once. The user must choose a new one at next sign-in.
 - Changes apply immediately, whether or not the Control Center is running.
+- `update` keeps accounts, displays and media. It updates this PC only, not the Displays.
 - The last owner can't be removed or demoted.
 - Every change is recorded (never the password) in `admin-cli.log` in the data folder.
 - If more than one Windows user on the PC has Control Center data, the tool lists the folders and asks you to choose with `--data-dir "<folder>"`.

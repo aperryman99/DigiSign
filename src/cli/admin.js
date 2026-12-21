@@ -18,6 +18,7 @@ const Conf = require('conf');
 const pkg = require('../../package.json');
 const { CONFIG_NAME, schema } = require('../main/storeSchema');
 const { USERNAME_RE, hashPassword, newSessionStamp, findAdmin, createAdmin } = require('../main/admins');
+const { getLatestRelease, isNewer, downloadInstaller, startInstaller } = require('./update');
 
 const APP_NAME = pkg.productName || pkg.name;
 const ROLES = ['admin', 'owner'];
@@ -32,6 +33,8 @@ const USAGE = `DigiSign admin command line
   users remove <username>                 Delete an account and sign it out
   sign-out <username>                     End one user's web sessions
   sign-out --all                          End everyone's web sessions
+  update                                  Install the latest release and restart the app
+  update --check                          Only show whether an update is available
 
 Roles: admin (default) or owner.
 Options:
@@ -48,6 +51,7 @@ function parseArgs(argv) {
     const arg = argv[i];
     if (arg === '--help' || arg === '-h') opts.help = true;
     else if (arg === '--all') opts.all = true;
+    else if (arg === '--check') opts.check = true;
     else if (arg === '--role' || arg === '--data-dir') {
       const value = argv[++i];
       if (!value || value.startsWith('--')) throw new CliError(`${arg} needs a value`);
@@ -276,10 +280,40 @@ const COMMANDS = {
       log(`sign-out ${opts.all ? '--all' : names[0]}`);
       console.log(`Signed out: ${names.join(', ')}`);
     }
+  },
+
+  update: {
+    params: 0,
+    options: ['check'],
+    needsData: false, // must also work when the settings file is the problem
+    async run({ opts }) {
+      console.log(`Installed version: ${pkg.version}`);
+      const { version, asset } = await getLatestRelease();
+      console.log(`Latest release:    ${version}`);
+      if (!isNewer(version, pkg.version)) {
+        console.log('DigiSign Control Center is up to date.');
+        return;
+      }
+      if (opts.check) {
+        console.log('An update is available. Run "digisign-admin update" to install it.');
+        return;
+      }
+      if (process.platform !== 'win32' || pkg.digisignRole !== 'master') {
+        throw new CliError('Only the installed Windows app can update itself. From source, use git pull.');
+      }
+      console.log(`Downloading ${asset.name} (${Math.round(asset.size / 1e6)} MB)...`);
+      const file = await downloadInstaller(asset);
+      await startInstaller(file);
+      try {
+        audit(findDataDir(opts.dataDir), `update ${pkg.version} -> ${version}`);
+      } catch (e) { /* no single data folder to log to */ }
+      console.log(`Installing ${version}. The Control Center will close and reopen in a minute or two.`);
+      console.log('Run "digisign-admin status" afterwards to confirm the version.');
+    }
   }
 };
 
-function main(argv) {
+async function main(argv) {
   if (pkg.digisignRole === 'slave') throw new CliError('This tool only works on the Control Center PC.');
 
   const { args, opts } = parseArgs(argv);
@@ -297,21 +331,23 @@ function main(argv) {
   if (params.length < min || params.length > max) {
     throw new CliError(`Wrong number of arguments for "${name}"\n\n${USAGE}`);
   }
-  for (const opt of ['role', 'all']) {
+  for (const opt of ['role', 'all', 'check']) {
     if (opts[opt] !== undefined && !(command.options || []).includes(opt)) {
       throw new CliError(`--${opt} can't be used with "${name}"`);
     }
   }
 
   requireElevation();
+  if (command.needsData === false) {
+    await command.run({ opts });
+    return;
+  }
   const dataDir = findDataDir(opts.dataDir);
   const store = openStore(dataDir);
   command.run({ store, dataDir, opts, log: (action) => audit(dataDir, action) }, ...params);
 }
 
-try {
-  main(process.argv.slice(2));
-} catch (err) {
+main(process.argv.slice(2)).catch((err) => {
   console.error(err instanceof CliError ? err.message : `Failed: ${err.message}`);
   process.exitCode = 1;
-}
+});
