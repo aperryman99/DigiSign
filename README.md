@@ -59,14 +59,14 @@ On Windows, `Start DigiSign.bat` runs from source, and `Start DigiSign (Test Sla
 
 GitHub Actions (`.github/workflows/build.yml`) builds both installers on every push to `main` and attaches them to the workflow run.
 
-To publish a release:
+To publish a release, bump the version and push to `main`:
 
 ```bash
-npm version patch       # bumps the version and creates a vX.Y.Z tag
+npm version patch       # bumps the version in package.json (and makes a vX.Y.Z tag)
 git push --follow-tags
 ```
 
-The tag build uploads both installers to a GitHub Release for that version.
+When `main` has a version that has no GitHub Release yet, the build creates the `vX.Y.Z` release and attaches both installers. Pushes that don't change the version just build.
 
 ## Not yet done
 - **Code signing.** The installers aren't signed, so Windows SmartScreen shows "Windows protected your PC" the first time (More info, then Run anyway). Add a code-signing certificate (`CSC_LINK` / `CSC_KEY_PASSWORD` secrets) to remove that.
