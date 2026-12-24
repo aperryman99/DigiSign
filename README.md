@@ -28,6 +28,37 @@ Each app is locked to its role, so staff never see a Master/Slave choice. Both c
 | Ctrl+Shift+R | Forget the Control Center and pair again |
 | Ctrl+Shift+Q | Close the display (for troubleshooting) |
 
+### Admin command line
+The Control Center PC has a command line for account actions that are deliberately not in the web UI. It isn't in the Start menu, and on Windows it only runs from a Command Prompt opened with **Run as administrator**:
+
+```bat
+cd "C:\Program Files\DigiSign Control Center"
+digisign-admin status
+```
+
+In PowerShell, type `.\digisign-admin` instead.
+
+| Command | What it does |
+| --- | --- |
+| `status` | Show the settings file in use and count accounts and displays |
+| `users list` | List accounts, roles and temporary passwords still in use |
+| `users add <username> [--role admin\|owner]` | Create an account with a temporary password |
+| `users reset-password <username>` | Set a temporary password and sign the user out |
+| `users set-role <username> <admin\|owner>` | Promote or demote an account |
+| `users remove <username>` | Delete an account and sign it out |
+| `sign-out <username>` / `sign-out --all` | End web sessions without changing passwords |
+| `update` | Install the latest GitHub release, then restart the Control Center |
+| `update --check` | Only show whether an update is available |
+
+- Temporary passwords are generated and shown once. The user must choose a new one at next sign-in.
+- Changes apply immediately, whether or not the Control Center is running.
+- `update` keeps accounts, displays and media. It updates this PC only, not the Displays.
+- The last owner can't be removed or demoted.
+- Every change is recorded (never the password) in `admin-cli.log` in the data folder.
+- If more than one Windows user on the PC has Control Center data, the tool lists the folders and asks you to choose with `--data-dir "<folder>"`.
+
+When running from source, use `npm run admin -- users list`.
+
 ### Network
 | Port | Protocol | Purpose |
 | --- | --- | --- |
@@ -46,6 +77,7 @@ Requires Node.js 20+.
 ```bash
 npm install
 npm start               # run from source (shows the Master/Slave chooser)
+npm test                # admin command line and sign-in tests
 npm run dist:windows    # build both installers into dist/control and dist/display
 npm run dist:control    # just the Control Center installer
 npm run dist:display    # just the Display installer

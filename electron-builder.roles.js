@@ -13,7 +13,9 @@ const ROLES = {
     appId: 'com.abe.digisign.control',
     productName: 'DigiSign Control Center',
     artifactBase: 'DigiSign-Control-Center',
-    include: 'build/installer-control.nsh'
+    include: 'build/installer-control.nsh',
+    // Admin command line, next to the .exe. Not shipped with the Display.
+    extraFiles: [{ from: 'build/digisign-admin.cmd', to: 'digisign-admin.cmd' }]
   },
   display: {
     role: 'slave',
@@ -35,6 +37,7 @@ module.exports = {
   extraMetadata: { digisignRole: r.role, productName: r.productName },
   directories: { output: `dist/${which}` },
   artifactName: `${r.artifactBase}-Setup-\${version}.\${ext}`,
+  extraFiles: r.extraFiles || [],
   win: {
     target: [{ target: 'nsis', arch: ['x64'] }],
     icon: 'build/icon.ico',

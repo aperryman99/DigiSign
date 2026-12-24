@@ -21,6 +21,7 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
+      - run: npm test
 
       # Decide whether this run publishes a GitHub Release:
       #  - a version tag push (e.g. v1.0.1), or
@@ -52,6 +53,16 @@ jobs:
       - name: Build installers
         if: steps.rel.outputs.publish != 'true'
         run: npm run dist:windows
+
+      # Run the same tests through the packaged app's digisign-admin.cmd.
+      - name: Test the packaged admin command line
+        run: npm test
+        env:
+          DIGISIGN_ADMIN_CMD: ${{ github.workspace }}\dist\control\win-unpacked\digisign-admin.cmd
+
+      # Install the build, then let the installed app update itself.
+      - name: Test updating an installed Control Center
+        run: node scripts/check-windows-update.js
 
       - uses: actions/upload-artifact@v4
         with:
